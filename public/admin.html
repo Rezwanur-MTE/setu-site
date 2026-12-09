@@ -35,7 +35,7 @@ const note=(t,bad)=>{$('#msg').textContent=t;$('#msg').style.color=bad?'#ffb4a8'
 async function start(){data=await loadContent();$('#login').hidden=true;$('#app').hidden=false;draw()}
 $('#go').onclick=async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});const j=await r.json();
  if(!r.ok)return $('#err').textContent=j.error||'Error';token=j.token;sessionStorage.setItem('tk',token);start()};
-$('#pw').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#out').onclick=()=>{sessionStorage.removeItem('tk');location.reload()};
 $('#save').onclick=async()=>{
  const r=await fetch('/api/content',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});
@@ -55,7 +55,7 @@ function draw(){
  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
  const s=SCHEMA[tab],box=$('#box');box.innerHTML='';
  if(s.type==='obj'){data[s.k]=data[s.k]||{};const d=document.createElement('div');d.className='card';d.innerHTML=s.f.map(f=>field(data[s.k],f)).join('');box.append(d);bind(d,data[s.k]);return}
- if(s.type==='lines'){data[s.k]=data[s.k]||[];const d=document.createElement('div');d.className='card';d.innerHTML='<label>'+s.hint+'</label><textarea style="min-height:220px"></textarea>';const t=d.querySelector('textarea');t.value=data[s.k].join('\n');t.oninput=()=>data[s.k]=t.value.split('\n');box.append(d);return}
+ if(s.type==='lines'){data[s.k]=data[s.k]||[];const d=document.createElement('div');d.className='card';d.innerHTML='<label>'+s.hint+'</label><textarea style="min-height:220px"></textarea>';const t=d.querySelector('textarea');t.value=data[s.k].join('\n');t.oninput=()=>{data[s.k]=t.value.split('\n')};box.append(d);return}
  const arr=data[s.k]=data[s.k]||[];
  arr.forEach((it,i)=>{const d=document.createElement('div');d.className='card';
   d.innerHTML='<div class="hd"><b>'+esc(it[s.t]||'New item')+'</b><div><button class="g" data-a="up">↑</button><button class="g" data-a="dn">↓</button><button class="d" data-a="rm">Delete</button></div></div>'+s.f.map(f=>field(it,f)).join('');
