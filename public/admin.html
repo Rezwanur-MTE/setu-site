@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f1f4f9;color:#1d2330}
+.top{background:#0b3a6e;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;gap:10px;flex-wrap:wrap}
+.top a,.top button{color:#fff;margin-left:10px}
+button{cursor:pointer;border:0;border-radius:6px;padding:9px 16px;font-size:14px;background:#0b3a6e;color:#fff}button.g{background:#e5e9f0;color:#1d2330}button.d{background:#c0392b}
+.top button{background:#1f6fc5}#save{background:#1e8e4f;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:16px 20px 0;max-width:900px;margin:auto}.tabs button{background:#fff;color:#0b3a6e;border:1px solid #cbd3df}.tabs button.on{background:#0b3a6e;color:#fff}
+.box{max-width:900px;margin:14px auto 80px;padding:0 20px}
+.card{background:#fff;border:1px solid #dfe4ec;border-radius:8px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#44505f}
+input,textarea{width:100%;padding:9px 10px;border:1px solid #cbd3df;border-radius:6px;font:inherit}textarea{min-height:90px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.hd div button{padding:5px 10px;margin-left:4px}
+#login{max-width:340px;margin:12vh auto;background:#fff;padding:26px;border-radius:10px;border:1px solid #dfe4ec}
+#msg{font-size:14px;margin-left:8px}.pv{width:110px;height:130px;object-fit:cover;object-position:top;border-radius:6px;display:block;margin:6px 0}
+</style></head><body>
+<div id="login"><h2 style="margin-top:0">Admin Login</h2><label>Password</label><input type="password" id="pw"><p><button id="go" style="width:100%">Log in</button></p><div id="err" style="color:#c0392b;font-size:14px"></div></div>
+<div id="app" hidden>
+<div class="top"><b>Website Admin Panel</b><div><span id="msg"></span><a href="/" target="_blank">View site</a><button id="out" class="g" style="color:#1d2330">Log out</button> <button id="save">Save changes</button></div></div>
+<div class="tabs" id="tabs"></div><div class="box" id="box"></div></div>
+<script src="/common.js"></script>
+<script>
+const SCHEMA=[
+{k:'profile',label:'Profile',type:'obj',f:[['name','Full name'],['title','Headline'],['photo','Photo','img'],['address','Address'],['phone','Phone'],['email','Email'],['website','Website'],['aspiration','Career aspiration','area']]},
+{k:'education',label:'Education',type:'list',t:'degree',f:[['degree','Degree'],['institution','Institution'],['period','Period (e.g. 2022 - 2026)'],['result','Result (e.g. CGPA: 3.18)']]},
+{k:'skills',label:'Skills',type:'lines',hint:'One skill per line'},
+{k:'work',label:'Work Experience',type:'list',t:'title',f:[['title','Job title'],['org','Organization'],['period','Period'],['points','Responsibilities (one per line)','lines']]},
+{k:'certs',label:'Certifications',type:'list',t:'title',f:[['field','Field (e.g. Journalism)'],['title','Course title'],['provider','Platform (e.g. Coursera)'],['instructor','Instructor'],['institution','University / Institution']]},
+{k:'activities',label:'Extracurricular',type:'lines',hint:'One activity per line'},
+{k:'references',label:'References',type:'list',t:'name',f:[['name','Name'],['role','Designation'],['org','Organization'],['email','Email'],['phone','Phone']]}];
+let data,tab=0,token=sessionStorage.getItem('tk')||'';
+const $=s=>document.querySelector(s);
+const note=(t,bad)=>{$('#msg').textContent=t;$('#msg').style.color=bad?'#ffb4a8':'#bfe8cf';setTimeout(()=>$('#msg').textContent='',4000)};
+async function start(){data=await loadContent();$('#login').hidden=true;$('#app').hidden=false;draw()}
+$('#go').onclick=async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});const j=await r.json();
+ if(!r.ok)return $('#err').textContent=j.error||'Error';token=j.token;sessionStorage.setItem('tk',token);start()};
+$('#pw').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+$('#out').onclick=()=>{sessionStorage.removeItem('tk');location.reload()};
+$('#save').onclick=async()=>{
+ const r=await fetch('/api/content',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(data)});
+ const j=await r.json().catch(()=>({}));
+ if(r.ok)note('Saved ✓ — live on the website');else{note(j.error||'Save failed',true);if(r.status===401){sessionStorage.removeItem('tk');setTimeout(()=>location.reload(),1800)}}};
+function field(obj,[key,label,kind]){
+ const id='f'+Math.random().toString(36).slice(2);let h='<label>'+esc(label)+'</label>';
+ if(kind==='img')return h+'<img class="pv" src="'+esc(obj[key]||'/setu.jpg')+'"><input type="file" accept="image/*" data-img="'+key+'">';
+ if(kind==='lines')return h+'<textarea data-k="'+key+'" data-l="1">'+esc((obj[key]||[]).join('\n'))+'</textarea>';
+ if(kind==='area')return h+'<textarea data-k="'+key+'">'+esc(obj[key]||'')+'</textarea>';
+ return h+'<input data-k="'+key+'" value="'+esc(obj[key]||'')+'">'}
+function bind(el,obj){
+ el.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{obj[i.dataset.k]=i.dataset.l?i.value.split('\n'):i.value});
+ el.querySelectorAll('[data-img]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);obj[i.dataset.img]=c.toDataURL('image/jpeg',.85);draw()};im.src=URL.createObjectURL(f)})}
+function draw(){
+ $('#tabs').innerHTML=SCHEMA.map((s,i)=>'<button class="'+(i===tab?'on':'')+'" data-t="'+i+'">'+s.label+'</button>').join('');
+ $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
+ const s=SCHEMA[tab],box=$('#box');box.innerHTML='';
+ if(s.type==='obj'){data[s.k]=data[s.k]||{};const d=document.createElement('div');d.className='card';d.innerHTML=s.f.map(f=>field(data[s.k],f)).join('');box.append(d);bind(d,data[s.k]);return}
+ if(s.type==='lines'){data[s.k]=data[s.k]||[];const d=document.createElement('div');d.className='card';d.innerHTML='<label>'+s.hint+'</label><textarea style="min-height:220px"></textarea>';const t=d.querySelector('textarea');t.value=data[s.k].join('\n');t.oninput=()=>data[s.k]=t.value.split('\n');box.append(d);return}
+ const arr=data[s.k]=data[s.k]||[];
+ arr.forEach((it,i)=>{const d=document.createElement('div');d.className='card';
+  d.innerHTML='<div class="hd"><b>'+esc(it[s.t]||'New item')+'</b><div><button class="g" data-a="up">↑</button><button class="g" data-a="dn">↓</button><button class="d" data-a="rm">Delete</button></div></div>'+s.f.map(f=>field(it,f)).join('');
+  d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+   if(a==='rm'){if(!confirm('Delete this item?'))return;arr.splice(i,1)}
+   else{const j=a==='up'?i-1:i+1;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}draw()});
+  box.append(d);bind(d,it)});
+ const add=document.createElement('button');add.textContent='+ Add new';add.onclick=()=>{arr.push({});draw()};box.append(add)}
+if(token)start().catch(()=>{});
+</script></body></html>

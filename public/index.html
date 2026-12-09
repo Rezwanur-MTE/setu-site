@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nusrat Jahan Setu — Portfolio & Résumé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"></head><body>
+<nav><div class="in"><b id="brand"></b><div id="links"></div></div></nav>
+<header class="hero" id="top"><div class="wrap"><img id="ph" alt="Profile photo"><div><h1 id="nm"></h1><p class="t" id="tt"></p><div class="ct" id="ct"></div></div></div></header>
+<main id="main"></main>
+<footer id="ft"></footer>
+<button id="dl">⬇ Download as Resume</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="/common.js"></script><script src="/cv.js"></script>
+<script>
+(async()=>{
+const c=await loadContent();window.__c=c;const p=c.profile||{};
+document.title=(p.name||'')+' — Portfolio & Résumé';
+brand.textContent=p.name||'';nm.textContent=p.name||'';tt.textContent=p.title||'';
+ph.src=p.photo||'/setu.jpg';
+ct.innerHTML=[p.address&&'📍 '+esc(p.address),p.phone&&'📞 <a href="tel:'+esc(p.phone)+'">'+esc(p.phone)+'</a>',p.email&&'✉️ <a href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a>',p.website&&'🌐 <a href="'+esc(p.website)+'" target="_blank" rel="noopener">'+esc(p.website)+'</a>'].filter(Boolean).map(x=>'<div>'+x+'</div>').join('');
+const S=[];
+const sec=(id,t,body)=>body&&S.push([id,t,body]);
+sec('about','Career Aspiration',p.aspiration&&'<p style="max-width:780px;font-size:17px">'+esc(p.aspiration)+'</p>');
+sec('education','Education',(c.education||[]).map(e=>'<div class="item"><div class="per">'+esc(e.period)+'</div><div><h3>'+esc(e.degree)+'</h3><div class="s">'+esc(e.institution)+'</div><div>'+esc(e.result)+'</div></div></div>').join(''));
+const sk=lines(c.skills);sec('skills','Skills',sk.length&&'<div class="chips">'+sk.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>');
+sec('experience','Work Experience',(c.work||[]).map(w=>'<div class="item"><div class="per">'+esc(w.period)+'</div><div><h3>'+esc(w.title)+'</h3><div class="s">'+esc(w.org)+'</div><ul class="pl">'+lines(w.points).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>').join(''));
+sec('certifications','Certifications',(c.certs||[]).map(x=>'<div class="item"><div class="per">'+esc(x.field)+'</div><div><h3>'+esc(x.title)+'</h3><div class="s">'+esc([x.provider,x.institution].filter(Boolean).join(' · '))+'</div>'+(x.instructor?'<div>Instructor: '+esc(x.instructor)+'</div>':'')+'</div></div>').join(''));
+const ac=lines(c.activities);sec('activities','Extracurricular Activities',ac.length&&'<ul class="pl">'+ac.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');
+sec('references','References',(c.references||[]).length&&'<div class="refs">'+c.references.map(r=>'<div class="card"><h3>'+esc(r.name)+'</h3><div class="s">'+esc([r.role,r.org].filter(Boolean).join(', '))+'</div>'+(r.email?'<div><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a></div>':'')+(r.phone?'<div>'+esc(r.phone)+'</div>':'')+'</div>').join('')+'</div>');
+main.innerHTML=S.map(([id,t,b])=>'<section id="'+id+'"><div class="wrap"><h2>'+t+'</h2><div class="bar"></div>'+b+'</div></section>').join('');
+links.innerHTML=S.map(([id,t])=>'<a href="#'+id+'">'+t.replace('Extracurricular Activities','Activities').replace('Career Aspiration','About')+'</a>').join('');
+ft.textContent='© '+new Date().getFullYear()+' '+(p.name||'');
+dl.onclick=async()=>{dl.disabled=true;dl.textContent='Preparing PDF…';try{await downloadCV(c)}catch(e){alert('Could not create PDF: '+e.message)}dl.disabled=false;dl.textContent='⬇ Download as Resume'};
+})();
+</script></body></html>

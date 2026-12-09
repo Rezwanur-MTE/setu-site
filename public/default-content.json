@@ -1,0 +1,19 @@
+{
+ "profile": {"name":"Nusrat Jahan Setu","title":"English Literature Graduate · Content Writer","photo":"/setu.jpg",
+  "address":"Binodpur, Collegepara, Rajbari-7700, Rajbari.","phone":"01350851871","email":"setunusrat963@gmail.com","website":"",
+  "aspiration":"I am a fresh English literature graduate seeking to build a flourished professional career in a reputed organization or educational institution where I can utilize my academic proficiency, communication, teaching and problem solving skills. I am devoted to continuous learning, integrity and contributing to the academic development."},
+ "education": [
+  {"degree":"Masters of Arts, English Literature","institution":"University of Rajshahi","period":"2026 - Present","result":"CGPA: Ongoing"},
+  {"degree":"Bachelor of Arts, English Literature","institution":"University of Rajshahi","period":"2022 - 2026","result":"CGPA: 3.18"},
+  {"degree":"Higher Secondary School Certificate","institution":"Rajbari Adarsha Mohila College, Rajbari.","period":"2018 - 2020","result":"GPA: 4.67"},
+  {"degree":"Secondary School Certificate","institution":"Rajbari Government Girls High School.","period":"2016 - 2017","result":"GPA: 4.33"}],
+ "skills": ["English Language Proficiency","Written & Verbal Communication","Creative Writing & Content Development","Presentation & Public Speaking","Microsoft Office Proficiency (MS Word, Excel, PowerPoint)"],
+ "work": [{"title":"Content Writer","org":"NAZAQA, e-commerce fashion brand","period":"","points":["Wrote creative content for telling brand stories.","Creative script writing by analyzing consumer psychology.","Wrote blogs for the brand."]}],
+ "certs": [
+  {"field":"Journalism","title":"Become a Journalist: Report the News! Specialization","provider":"Coursera","instructor":"David Poulson and others","institution":"Michigan State University"},
+  {"field":"Creative Writing","title":"Creative Writing Specialization","provider":"Coursera","instructor":"Salvatore Scibona and others","institution":"Wesleyan University"}],
+ "activities": ["Active Volunteer in JAAGO Foundation","Donated more than $50"],
+ "references": [
+  {"name":"Professor Dr. Md. Sakhawat Hossain","role":"Department of English","org":"University of Rajshahi","email":"sakhawat_hossain@ru.ac.bd","phone":"01715650175"},
+  {"name":"Zannatul Nime Mitu","role":"Senior Officer","org":"Shahjalal Islami Bank PLC.","email":"nime4011@sjiblbd.com","phone":"01675837092"}]
+}
